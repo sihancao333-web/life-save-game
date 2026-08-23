@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>21TANG</title>
+  <style>
+    :root {
+      --bg: #111522;
+      --panel: #20283d;
+      --panel2: #151b2b;
+      --ink: #fff4cf;
+      --muted: #aeb8d6;
+      --line: #05070d;
+      --yellow: #ffd166;
+      --green: #79e7a6;
+      --blue: #79c9ff;
+      --pink: #ff7bae;
+      --red: #ff8a70;
+      --shadow: #05070d;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Courier New", "PingFang SC", "Microsoft YaHei", monospace;
+      background:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(#101421 0 68%, #171d2d 68% 100%);
+      background-size: 18px 18px, 18px 18px, auto;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap {
+      width: min(1120px, calc(100% - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      border: 4px solid var(--line);
+      background: #1d2538;
+      box-shadow: 8px 8px 0 var(--shadow);
+      padding: 14px;
+    }
+    .brand {
+      margin: 0;
+      color: var(--yellow);
+      font-size: 52px;
+      line-height: 1;
+      text-shadow: 3px 3px 0 var(--shadow);
+    }
+    .sub {
+      margin: 8px 0 0;
+      color: var(--green);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: min(410px, 100%);
+    }
+    .tile, .screen, .side, .choice, .toast, .modal {
+      border: 4px solid var(--line);
+      background: var(--panel);
+      box-shadow: 7px 7px 0 var(--shadow);
+    }
+    .tile {
+      min-height: 66px;
+      padding: 10px;
+    }
+    .tile span, .tiny {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tile strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--yellow);
+      font-size: 20px;
+    }
+    .setup, .loading, .ready {
+      display: grid;
+      place-items: center;
+      min-height: calc(100vh - 36px);
+      padding: 28px 0;
+    }
+    .screen {
+      width: min(760px, 100%);
+      padding: clamp(22px, 5vw, 48px);
+      position: relative;
+      overflow: hidden;
+    }
+    .screen:after {
+      content: "";
+      position: absolute;
+      right: 26px;
+      bottom: 22px;
+      width: 86px;
+      height: 96px;
+      background:
+        linear-gradient(var(--yellow) 0 0) 28px 0 / 32px 12px,
+        linear-gradient(var(--yellow) 0 0) 18px 12px / 52px 16px,
+        linear-gradient(var(--ink) 0 0) 22px 28px / 44px 22px,
+        linear-gradient(#111522 0 0) 30px 34px / 8px 8px,
+        linear-gradient(#111522 0 0) 50px 34px / 8px 8px,
+        linear-gradient(var(--red) 0 0) 34px 48px / 20px 8px,
+        linear-gradient(var(--blue) 0 0) 18px 58px / 52px 24px,
+        linear-gradient(#394666 0 0) 24px 82px / 14px 14px,
+        linear-gradient(#394666 0 0) 50px 82px / 14px 14px;
+      background-repeat: no-repeat;
+      filter: drop-shadow(5px 5px 0 var(--shadow));
+      image-rendering: pixelated;
+      opacity: .75;
+    }
+    h2 {
+      margin: 8px 0 18px;
+      color: var(--ink);
+      font-size: 46px;
+      line-height: 1.05;
+      text-shadow: 3px 3px 0 var(--shadow);
+    }
+    p {
+      color: #dbe2f5;
+      font-size: 17px;
+      line-height: 1.75;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--green);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      max-width: 520px;
+    }
+    input {
+      min-width: 0;
+      border: 4px solid var(--line);
+      background: #0d111c;
+      color: var(--ink);
+      box-shadow: inset 4px 4px 0 #05070d;
+      padding: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--yellow); }
+    .btn {
+      border: 4px solid var(--line);
+      background: var(--yellow);
+      color: #111522;
+      box-shadow: 5px 5px 0 var(--shadow);
+      padding: 13px 16px;
+      font-weight: 900;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover, .choice:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--shadow);
+    }
+    .loading { display: none; }
+    .ready { display: none; }
+    .load-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    .load-line span {
+      border: 3px solid var(--line);
+      background: #0d111c;
+      color: var(--blue);
+      padding: 8px 10px;
+      animation: blink .8s steps(2) infinite;
+    }
+    .load-line span:nth-child(2n) { animation-delay: .15s; }
+    .load-line span:nth-child(3n) { animation-delay: .3s; }
+    @keyframes blink { 50% { color: var(--yellow); } }
+    .game {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      padding-top: 18px;
+    }
+    .chapter {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--blue);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .screen.main {
+      width: 100%;
+      min-height: 360px;
+    }
+    .screen.main:after { display: none; }
+    .pixel-scene {
+      position: relative;
+      height: 132px;
+      margin: -12px -12px 22px;
+      overflow: hidden;
+      border: 4px solid var(--line);
+      background: #79c9ff;
+      image-rendering: pixelated;
+    }
+    .pixel-scene:before,
+    .pixel-scene:after {
+      content: "";
+      position: absolute;
+      image-rendering: pixelated;
+    }
+    .pixel-scene:before {
+      left: 8%;
+      bottom: 22px;
+      width: 28%;
+      height: 58px;
+      border: 4px solid var(--line);
+      background:
+        linear-gradient(#fff4cf 0 0) 12px 12px / 18px 18px,
+        linear-gradient(#fff4cf 0 0) calc(100% - 30px) 12px / 18px 18px,
+        linear-gradient(#ff8a70 0 0) 50% 100% / 24px 30px,
+        #f2c56f;
+      background-repeat: no-repeat;
+      box-shadow: 8px 8px 0 rgba(5,7,13,.35);
+    }
+    .pixel-scene:after {
+      right: 11%;
+      bottom: 22px;
+      width: 28px;
+      height: 48px;
+      background:
+        linear-gradient(#ffd166 0 0) 6px 0 / 16px 12px,
+        linear-gradient(#fff4cf 0 0) 2px 12px / 24px 18px,
+        linear-gradient(#20283d 0 0) 8px 18px / 5px 5px,
+        linear-gradient(#20283d 0 0) 17px 18px / 5px 5px,
+        linear-gradient(#ff7bae 0 0) 10px 30px / 10px 5px,
+        linear-gradient(#394666 0 0) 0 30px / 28px 18px;
+      background-repeat: no-repeat;
+      filter: drop-shadow(4px 4px 0 rgba(5,7,13,.45));
+    }
+    .pixel-scene.home { background: linear-gradient(#ffc990 0 72%, #79b77d 72%); }
+    .pixel-scene.kindergarten { background: linear-gradient(#89d7ff 0 64%, #79e7a6 64%); }
+    .pixel-scene.school { background: linear-gradient(#82cfff 0 66%, #5fbd78 66%); }
+    .pixel-scene.court { background: linear-gradient(#86d0ff 0 55%, #d88e5a 55%); }
+    .pixel-scene.music { background: linear-gradient(#44325f 0 68%, #ff7bae 68%); }
+    .pixel-scene.study { background: linear-gradient(#5e77a4 0 62%, #d7b77b 62%); }
+    .pixel-scene.city { background: linear-gradient(#8ed8ff 0 58%, #7e91b5 58%); }
+    .pixel-scene.journey { background: linear-gradient(#ffb76a 0 58%, #79c9ff 58%); }
+    .place {
+      margin: 0;
+      color: var(--pink);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .system {
+      margin-top: 18px;
+      border: 3px solid var(--line);
+      border-left: 10px solid var(--blue);
+      background: #12243a;
+      color: #cbeaff;
+      padding: 13px;
+    }
+    .stage-screen {
+      text-align: center;
+    }
+    .stage-screen h2 {
+      color: var(--yellow);
+      font-size: 72px;
+    }
+    .reward-screen {
+      text-align: center;
+    }
+    .reward-screen .stamp {
+      display: inline-block;
+      margin-bottom: 14px;
+      border: 4px solid var(--line);
+      background: var(--yellow);
+      color: #111522;
+      box-shadow: 5px 5px 0 var(--shadow);
+      padding: 8px 12px;
+      font-weight: 900;
+    }
+    .reward-screen h2 {
+      color: var(--yellow);
+      font-size: 56px;
+    }
+    .unlocked-line {
+      width: min(660px, 100%);
+      margin: 16px auto 0;
+      color: var(--ink);
+      font-size: 32px;
+      line-height: 1.55;
+      font-weight: 900;
+    }
+    .reward-ledger {
+      display: grid;
+      gap: 12px;
+      width: min(620px, 100%);
+      margin: 24px auto 0;
+      text-align: left;
+    }
+    .reward-row {
+      border: 3px solid var(--line);
+      background: #101725;
+      padding: 13px;
+    }
+    .reward-title {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .reward-items, .growth-items, .badge-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .reward-pill, .growth-pill, .badge-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      border: 3px solid var(--line);
+      background: #20283d;
+      color: var(--ink);
+      padding: 6px 9px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .growth-pill strong { color: var(--green); }
+    .growth-pill.zero { opacity: .42; }
+    .badge-dot {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--line);
+      background: var(--badge-color, var(--yellow));
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    [data-badge="智慧"] { --badge-color: #79c9ff; }
+    [data-badge="火焰"] { --badge-color: #ff6b4a; }
+    [data-badge="灵感"] { --badge-color: #ff7bae; }
+    [data-badge="观察"] { --badge-color: #79e7a6; }
+    [data-badge="幸运"] { --badge-color: #ffd166; }
+    .briefing h2 { font-size: 54px; }
+    .ticket-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 320px;
+      text-align: center;
+    }
+    .pixel-ticket {
+      position: relative;
+      width: min(560px, 94%);
+      margin: 6px auto 24px;
+      border: 5px solid var(--line);
+      background: #fff0b5;
+      color: #172039;
+      box-shadow: 10px 10px 0 var(--shadow);
+      padding: 34px 44px;
+    }
+    .pixel-ticket:before,
+    .pixel-ticket:after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 38px;
+      transform: translateY(-50%);
+      background: var(--panel);
+      border: 5px solid var(--line);
+    }
+    .pixel-ticket:before { left: -6px; border-left: 0; }
+    .pixel-ticket:after { right: -6px; border-right: 0; }
+    .pixel-ticket .ticket-title {
+      margin: 0;
+      color: #172039;
+      font-size: 42px;
+      line-height: 1.25;
+      text-shadow: none;
+    }
+    .ticket-dots {
+      height: 6px;
+      margin: 20px 0;
+      background: repeating-linear-gradient(90deg, #172039 0 8px, transparent 8px 16px);
+    }
+    .ticket-stamp {
+      display: inline-block;
+      border: 4px solid #d64f68;
+      color: #d64f68;
+      padding: 6px 10px;
+      font-weight: 900;
+      transform: rotate(-3deg);
+    }
+    .route-loading {
+      color: var(--green);
+      font-weight: 900;
+      animation: blink .8s steps(2) infinite;
+    }
+    .route-track {
+      width: min(520px, 90%);
+      height: 24px;
+      margin: 18px auto 0;
+      border: 4px solid var(--line);
+      background: #0d111c;
+      overflow: hidden;
+    }
+    .route-track span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, var(--green) 0 16px, #3ea86a 16px 22px);
+      transform-origin: left;
+      animation: routeLoad 1.5s steps(8) forwards;
+    }
+    @keyframes routeLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .admission-seal {
+      display: inline-block;
+      margin: 8px 0 18px;
+      border: 5px solid var(--pink);
+      color: var(--pink);
+      padding: 8px 13px;
+      font-size: 22px;
+      font-weight: 900;
+      transform: rotate(-3deg);
+    }
+    .admission-seal + h2 { font-size: 46px; }
+    .mini-shell {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+      border: 4px solid var(--line);
+      background: #101725;
+      padding: 18px;
+      box-shadow: inset 5px 5px 0 #080b12;
+    }
+    .power-track,
+    .beat-track {
+      position: relative;
+      height: 42px;
+      border: 4px solid var(--line);
+      background: #27324b;
+      overflow: hidden;
+    }
+    .power-target,
+    .beat-target {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 42%;
+      width: 18%;
+      background: #55c982;
+    }
+    .power-marker,
+    .beat-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--yellow);
+      box-shadow: 0 0 0 3px var(--line);
+      animation: sweep 1.55s linear infinite alternate;
+    }
+    @keyframes sweep { from { left: 2%; } to { left: calc(98% - 8px); } }
+    .mini-status {
+      min-height: 28px;
+      margin: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
+    .key-board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .game-key {
+      display: grid;
+      place-items: center;
+      min-width: 64px;
+      min-height: 64px;
+      border: 4px solid var(--line);
+      background: #f4e8c3;
+      color: #151b2b;
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .sequence-display {
+      min-height: 42px;
+      color: var(--yellow);
+      font-size: 24px;
+      text-align: center;
+    }
+    .stage-visual {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+      border: 4px solid var(--line);
+      background:
+        linear-gradient(112deg, transparent 0 28%, rgba(255,244,207,.32) 29% 39%, transparent 40%),
+        linear-gradient(68deg, transparent 0 61%, rgba(255,244,207,.25) 62% 72%, transparent 73%),
+        linear-gradient(#201531 0 72%, #d05582 72% 80%, #15101f 80%);
+    }
+    .stage-visual:before, .stage-visual:after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      width: 72px;
+      height: 150px;
+      background: repeating-linear-gradient(90deg, #8d244d 0 18px, #b43b68 18px 34px);
+      border-bottom: 5px solid var(--line);
+    }
+    .stage-visual:before { left: 0; }
+    .stage-visual:after { right: 0; }
+    .pixel-performer {
+      position: absolute;
+      z-index: 1;
+      bottom: 28px;
+      width: 36px;
+      height: 70px;
+      background:
+        linear-gradient(#ffd166 0 0) 8px 0 / 20px 16px,
+        linear-gradient(#fff4cf 0 0) 4px 16px / 28px 24px,
+        linear-gradient(#151b2b 0 0) 10px 23px / 5px 5px,
+        linear-gradient(#151b2b 0 0) 22px 23px / 5px 5px,
+        linear-gradient(var(--pink) 0 0) 0 40px / 36px 30px;
+      background-repeat: no-repeat;
+      filter: drop-shadow(4px 4px 0 var(--line));
+      transition: transform .15s steps(2), left .25s steps(3), right .25s steps(3);
+    }
+    .pixel-performer.one { left: 34%; }
+    .pixel-performer.two { right: 34%; filter: hue-rotate(70deg) drop-shadow(4px 4px 0 var(--line)); }
+    .pixel-performer.beat { transform: translateY(-12px); }
+    .unlock-slider {
+      width: 100%;
+      height: 38px;
+      padding: 0;
+      accent-color: var(--yellow);
+      box-shadow: none;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tool-pick {
+      min-height: 78px;
+      border: 4px solid var(--line);
+      background: #20283d;
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--shadow);
+      padding: 10px;
+      font-weight: 900;
+    }
+    .tool-pick.selected { background: var(--green); color: #101522; }
+    .choices {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .choice {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #192237;
+      color: var(--ink);
+      padding: 15px 16px;
+      text-align: left;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .choice strong { font-size: 17px; }
+    .choice strong:before { content: "▶ "; color: var(--yellow); }
+    .choice small { color: var(--muted); }
+    .toast {
+      display: none;
+      margin-top: 16px;
+      border-left: 10px solid var(--yellow);
+      background: #342915;
+      padding: 13px;
+      color: #ffe3a5;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+    }
+    .section {
+      border-bottom: 3px solid #0e1320;
+      padding-bottom: 12px;
+    }
+    .section:last-child { border-bottom: 0; padding-bottom: 0; }
+    .section h3 {
+      margin: 0 0 10px;
+      color: var(--yellow);
+      font-size: 15px;
+    }
+    .player {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .player strong { color: var(--yellow); font-size: 19px; }
+    .track, .bar-track {
+      height: 10px;
+      margin-top: 8px;
+      border: 2px solid var(--line);
+      background: #0d111c;
+      overflow: hidden;
+    }
+    .track span, .bar-track span {
+      display: block;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, var(--green) 0 10px, #4bbf7c 10px 14px);
+    }
+    .bar-head, .skill-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .bar-head strong, .skill-line strong { color: var(--ink); }
+    .bars { display: grid; gap: 9px; }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .badges span, .wall span {
+      border: 3px solid var(--line);
+      background: #0d111c;
+      color: var(--ink);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .final-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .summary, .limited {
+      border: 3px solid var(--line);
+      background: #151b2b;
+      padding: 14px;
+    }
+    .summary strong, .limited strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--yellow);
+      font-size: 22px;
+    }
+    .limited {
+      margin-top: 16px;
+      background: #332813;
+    }
+    .wall {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .settlement-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .settlement-line {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      border: 3px solid var(--line);
+      background: #151b2b;
+      padding: 11px;
+    }
+    .settlement-track {
+      height: 12px;
+      border: 2px solid var(--line);
+      background: #0d111c;
+    }
+    .settlement-track span { display: block; height: 100%; background: var(--green); }
+    .modal {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10;
+      max-width: 380px;
+      padding: 18px;
+    }
+    .modal button {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 24px;
+    }
+    .modal h3 { color: var(--yellow); }
+
+    @media (max-width: 900px) {
+      header { display: block; }
+      .hud { margin-top: 14px; }
+      .game { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .input-row, .final-grid { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+      .brand { font-size: 36px; }
+      h2 { font-size: 34px; }
+      .stage-screen h2 { font-size: 48px; }
+      .reward-screen h2 { font-size: 40px; }
+      .unlocked-line { font-size: 24px; }
+      .briefing h2 { font-size: 38px; }
+      .pixel-ticket .ticket-title { font-size: 30px; }
+      .admission-seal + h2 { font-size: 32px; }
+      .screen:after { opacity: .25; }
+      .choice { display: block; }
+      .choice small { display: block; margin-top: 8px; }
+      .pixel-ticket { padding: 28px 26px; }
+      .game-key { min-width: 54px; min-height: 58px; }
+      .tool-grid { grid-template-columns: 1fr; }
+      .settlement-line { grid-template-columns: 82px 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header id="gameHeader" hidden>
+      <div>
+        <h1 class="brand">21TANG</h1>
+        <p class="sub">21岁生日互动人生模拟器</p>
+      </div>
+      <div class="hud">
+        <div class="tile"><span>人生阶段</span><strong id="level">序章</strong></div>
+        <div class="tile"><span>旅程进度</span><strong id="progressText">0%</strong></div>
+        <div class="tile"><span>共同回忆</span><strong id="memoryText">0段</strong></div>
+      </div>
+    </header>
+
+    <section class="setup" id="setup">
+      <div class="screen">
+        <label for="nickname">请设置玩家昵称。</label>
+        <div class="input-row">
+          <input id="nickname" maxlength="12" autocomplete="off">
+          <button class="btn" id="confirmName">确认</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="loading" id="loading">
+      <div class="screen">
+        <h2>时间回溯中</h2>
+        <div class="load-line"><span>2026</span><span>2025</span><span>2024</span><span>2023</span><span>...</span><span>2005</span></div>
+        <p>现在是2005年8月24日。</p>
+      </div>
+    </section>
+
+    <section class="ready" id="ready">
+      <div class="screen">
+        <h2>现在是2005年8月24日。</h2>
+        <button class="btn" id="startLife">开始人生</button>
+      </div>
+    </section>
+
+    <section class="ready" id="briefing">
+      <div class="screen briefing">
+        <h2>记住你的目标是大胆体验！</h2>
+        <p>沿途中你还会收获不少惊喜哦。</p>
+        <button class="btn" id="enterGame">开启</button>
+      </div>
+    </section>
+
+    <section class="game" id="game">
+      <div>
+        <div class="chapter"><span id="chapter"></span><span id="year"></span></div>
+        <article class="screen main" id="mainScreen"></article>
+        <div class="toast" id="toast"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+      <aside class="side">
+        <section class="section">
+          <div class="player"><span class="tiny">玩家</span><strong id="playerName">玩家</strong></div>
+          <div class="track"><span id="progressBar"></span></div>
+        </section>
+        <section class="section"><h3>成长</h3><div class="bars" id="stats"></div></section>
+        <section class="section"><h3>徽章</h3><div class="badge-shelf" id="badgeShelf"></div></section>
+        <section class="section"><h3>成就</h3><div class="badges" id="achievements"><small>等待解锁</small></div></section>
+      </aside>
+    </section>
+
+    <div class="modal" id="reward">
+      <button id="closeReward" aria-label="关闭">×</button>
+      <h3>21岁限定奖励</h3>
+      <p>生日视频入口已解锁。</p>
+    </div>
+  </main>
+
+  <script>
+    const statLabels = { courage: "勇气", joy: "快乐", effort: "努力", love: "爱" };
+    const badgeNames = ["智慧", "火焰", "灵感", "观察", "幸运"];
+    const stats0 = { courage: 0, joy: 0, effort: 0, love: 0 };
+    const badges0 = { 智慧: 0, 火焰: 0, 灵感: 0, 观察: 0, 幸运: 0 };
+
+    const nodes = [
+      stage("第一章", "新手保护期", "0-3岁", "这段记忆似乎有点模糊"),
+      event("0-3岁", "第一章", "客厅里的新发现", "客厅", "你刚学会爬。客厅里有个没见过的东西。", "", [
+        choice("爬过去研究一下", "原来是个好奇小宝！", g(2, 1, 0, 0)),
+        choice("先观察一会儿", "先看清楚再行动，这个选择很稳。", g(0, 0, 1, 0)),
+        choice("叫大人一起看", "不错不错，这小孩很谨慎嘛！", g(0, 0, 0, 2))
+      ]),
+      event("0-3岁", "第一章", "第一次认真表达愿望", "家", "大人问：今天想干什么？", "", [
+        choice("出去玩！", "「运动小宝」成就达成。", g(1, 3, 0, 0), [], ["运动小宝"]),
+        choice("我要吃好吃的", "「美食家」成就达成。", g(0, 3, 0, 0), [], ["美食家"]),
+        choice("黏着爸爸妈妈", "「粘人精」成就达成。", g(0, 2, 0, 3), [], ["粘人精"])
+      ]),
+      ticket("3岁", "第一章"),
+
+      stage("第二章", "第一次走进幼儿园", "3-6岁", "新的教室，新的朋友。"),
+      event("3-6岁", "第二章", "第一次社交", "幼儿园", "旁边有个小朋友正在玩玩具。", "", [
+        choice("直接加入", "「社交达人」成就达成。", g(2, 2, 0, 1), [], ["社交达人"]),
+        choice("先在旁边观察", "合理的选择！等待中！", g(0, 1, 1, 0)),
+        choice("等别人来找我", "呜呜呜，会有人陪我玩吗？", g(0, 1, 0, 2))
+      ]),
+      event("3-6岁", "第二章", "午睡时间", "幼儿园", "老师让所有人闭眼睡觉。但你一点也不困。", "", [
+        choice("闭眼装睡", "「戏精」成就达成。", g(1, 2, 0, 0), ["灵感"], ["戏精"]),
+        choice("偷偷观察其他人", "原来真的有人三秒就能睡着。", g(0, 1, 1, 0), ["观察"]),
+        choice("努力睡着", "那很努力了！", g(0, 0, 2, 0)),
+        choice("和旁边的人说悄悄话", "午睡没完成，悄悄话倒是说完了。", g(1, 2, 0, 2), ["灵感"])
+      ]),
+
+      stage("第三章", "小学生活", "6-12岁", "南昌外国语九里象湖城小学。"),
+      event("6-12岁", "第三章", "新概念英语", "小学", "桌上多了一本《新概念英语》。", "", [
+        choice("没事，继续学", "哇塞！（玩家昵称）好棒！", g(0, 0, 3, 0), ["智慧"]),
+        choice("先看看有多难", "感觉也可以试试！", g(1, 0, 2, 0), ["观察"]),
+        choice("为什么别人不用学？", "你问得好！但你要学！", g(1, 1, 1, 0))
+      ]),
+      event("6-12岁", "第三章", "书法桌前", "书法桌", "一横，一竖，一撇，一捺。", "", [
+        choice("不好看，再写一张", "慢慢来，不要急，你可以的！", g(1, 0, 3, 0), ["火焰"], ["书法大师"]),
+        choice("慢一点，把每一笔写好", "诶，你看，有进步了！", g(0, 1, 3, 0), ["火焰"], ["书法大师"]),
+        choice("先看看老师怎么写", "嗯，我看懂啦，这就试试！", g(0, 0, 2, 0), ["观察"], ["书法大师"])
+      ]),
+      event("6-12岁", "第三章", "课间十分钟", "篮球场", "一颗篮球滚到脚边。同学问：来不来？", "", [
+        choice("来！", "作业题什么的都给我等等，篮球我来啦！", g(2, 3, 0, 1), ["火焰"]),
+        choice("最后一球给我", "你这小孩还挺有胜负欲！", g(3, 2, 1, 0), ["火焰"]),
+        choice("随便打打", "你好像渐渐喜欢上了这项运动。", g(1, 3, 0, 1), ["火焰"])
+      ]),
+      timingGame("6-12岁", "第三章", "投篮蓄力", "看准绿色区域，再出手。"),
+      event("6-12岁", "第三章", "考试周", "教室", "明天考试。该复习了。", "", [
+        choice("检查容易错的地方", "哇塞，这个学习方法真棒！", g(0, 0, 3, 0), ["智慧"], ["学习小妙招"]),
+        choice("快速过一遍知识点", "哇塞，这个效率杠杠滴！", g(0, 1, 3, 0), ["智慧"], ["学习小妙招"]),
+        choice("差不多了，早点睡", "也合理！明早起来看到卷子就全部想起来了！", g(0, 2, 1, 0), ["幸运"])
+      ]),
+      event("6-12岁", "第三章", "试卷上的难题", "考场", "有一道题卡住了。", "", [
+        choice("从条件一步一步推", "你已经接近正确答案咯！", g(0, 0, 3, 0)),
+        choice("先跳过，最后回来", "相信“过一会儿”的自己！", g(1, 0, 2, 0)),
+        choice("盯它三十秒", "它暂时没有自己说出答案。", g(0, 1, 1, 0))
+      ]),
+
+      stage("第四章", "开始有自己的声音", "12-15岁", "耳机、歌声，还有写不完的题。"),
+      event("12-15岁", "第四章", "全民K歌直播", "直播间", "原本只是唱两首歌。后来，真的有人进来了。", "", [
+        choice("继续唱自己的歌", "心态很好嘛，小孩！", g(2, 3, 0, 0)),
+        choice("看看弹幕", "“哥哥的声音真好听。”", g(1, 2, 0, 1)),
+        choice("换一首更拿手的", "随机应变！不错不错！", g(2, 2, 1, 0))
+      ]),
+      rhythmGame("12-15岁", "第四章", "跟上节拍", "连续完成五个节拍。"),
+      event("12-15岁", "第四章", "钢琴课开始了", "钢琴前", "琴谱摊在桌上。先从哪里开始？", "", [
+        choice("先完整弹一遍", "不熟练还弹错音，这可咋办！", g(2, 1, 2, 0), ["火焰"]),
+        choice("一个小节一个小节练", "诶，你掌握了练琴的终极法则！", g(0, 1, 3, 0), ["智慧"]),
+        choice("先弹喜欢的部分", "小孩，你这段练得已经很好了！", g(1, 3, 1, 0), ["灵感"])
+      ]),
+      event("12-15岁", "第四章", "作业很多，兴趣也很多", "晚上20:17", "数学作业、英语作业、明天小测；还想唱歌。", "", [
+        choice("先把作业做完", "哇塞，真乖～", g(0, 1, 3, 0), ["智慧"]),
+        choice("学一会儿，唱一首，再继续", "诶呦诶呦，小小歌唱家啊！", g(1, 3, 2, 0), ["灵感"], ["小小歌唱家"]),
+        choice("先唱一首，就一首", "一首？！你要不看看现在几点了！", g(1, 3, 0, 0))
+      ]),
+      admission("15岁", "第四章"),
+
+      stage("第五章", "高中阶段", "15-18岁", "未来第一次变得具体。"),
+      event("15-18岁", "第五章", "还没完全进入状态", "高中", "晚上回家，还有数学题、单词和明天的小测。", "", [
+        choice("明天再说", "也行吧也行吧！交给明天的自己。", g(0, 2, 0, 0)),
+        choice("随便看两眼就睡", "反正看过了，就是看过了！", g(0, 1, 1, 0)),
+        choice("突然认真一次", "你咋突然认真起来了，诶！状态要更新了吗！", g(1, 1, 3, 0), ["智慧"])
+      ]),
+      event("15-18岁", "第五章", "决定认真一次", "书桌前", "如果想去更远的地方，真的要开始认真了。", "", [
+        choice("从现在开始", "立刻执行！行动力拉满。", g(3, 1, 3, 0), ["火焰"])
+      ]),
+      event("15-18岁", "第五章", "周末补课", "补课教室", "周末，你走进了补课教室。", "", [
+        choice("来都来了，认真听", "认真听完，真的有收获诶！", g(1, 0, 3, 0), ["观察"]),
+        choice("先搞懂自己哪里不会", "嗯，看到自己的薄弱点啦，抓紧攻克！", g(1, 0, 3, 0), ["灵感"]),
+        choice("有点烦，但还是继续", "加油加油！很棒！", g(2, 0, 3, 0), ["火焰"])
+      ]),
+      universityExam("18岁", "第五章"),
+      universityCelebration("18岁", "第五章"),
+
+      stage("第六章", "大学与新的地图", "18-21岁", "北京外国语大学。"),
+      event("2023", "第六章", "第一次探索大学", "北京外国语大学", "你想先做什么？", "", [
+        choice("逛一遍校园", "第一圈认路，第二圈开始熟悉。", g(1, 2, 1, 0), ["观察"]),
+        choice("认识新朋友", "新名字和新故事一起出现了。", g(2, 2, 0, 2), ["灵感"]),
+        choice("找点有意思的事", "有意思的事，当然要去看看！", g(2, 3, 1, 0), ["火焰"]),
+        choice("都来一点", "行程排满，快乐也排满。", g(2, 3, 1, 2), [], [], false, "叁叁猫碎片")
+      ]),
+      event("2023.10", "第六章", "谦友群", "群聊", "谦友群成立。新成员：叁叁猫。", "", [
+        choice("默默关注", "确定不认识一下吗！感觉你会后悔的！", g(0, 1, 1, 1), ["观察"], [], true),
+        choice("添加微信", "后续会发生什么呢，好期待呀！", g(2, 3, 0, 3), ["幸运"], [], true),
+        choice("先不在意", "那你将得不到任何东西！", g(0, 1, 0, 0), [], [], true)
+      ]),
+      event("2024", "第六章", "普通日子收藏", "北京", "今天想一起做什么？", "", [
+        choice("去吃点东西", "「小小美食家」成就达成。", g(1, 3, 0, 3), [], ["小小美食家"], true),
+        choice("随便走走", "「散步小达人」成就达成。", g(1, 3, 0, 3), [], ["散步小达人"], true),
+        choice("去没去过的地方", "「小小探索家」成就达成。", g(3, 3, 0, 2), [], ["小小探索家"], true),
+        choice("什么也不干，就待在一起", "「宅家发呆包」成就达成。", g(0, 3, 0, 3), [], ["宅家发呆包"], true)
+      ]),
+      event("2024.07", "第六章", "高途梦想导师", "兼职", "面对一个有些迷茫的学生，你觉得最重要的是？", "", [
+        choice("先听他在担心什么", "很好，你是一个很会共情的小导师！", g(0, 1, 2, 3), ["幸运"]),
+        choice("帮他把问题拆开", "很好！你还很耐心呢！", g(0, 1, 3, 2), ["幸运"]),
+        choice("先给他情绪价值", "高三的同学们缺少的就是情绪价值哇！你很棒吧！", g(1, 2, 1, 3), ["幸运"]),
+        choice("帮他制定目标", "计划力拉满！", g(1, 1, 3, 2), ["幸运"])
+      ]),
+      event("2024.10", "第六章", "十大歌手", "登台前10秒", "合唱舞台，和她。马上要上台了。", "", [
+        choice("再确认一下歌词", "呼呼呼～踏实又紧张。", g(0, 1, 2, 1), ["观察"]),
+        choice("看她一眼", "嘻嘻嘻嘻，看到叁叁猫很幸福。", g(1, 3, 0, 3), ["幸运"], [], true),
+        choice("告诉她别紧张", "照顾好我的叁叁猫！", g(1, 2, 0, 3), ["幸运"], [], true),
+        choice("承认自己也有点紧张", "“其实我也很紧张。”——叁叁猫", g(2, 1, 0, 3), ["火焰"], [], true)
+      ]),
+      syncGame("2024.10", "第六章", "舞台同步", "按顺序完成你们的登台节拍。"),
+      event("2024.10", "第六章", "配音比赛", "录音室", "开始配音前，你更想先抓住什么？", "", [
+        choice("先找对声音", "角色在你的声音里活灵活现呀！", g(0, 1, 3, 1), ["智慧"]),
+        choice("先找对情绪", "情绪的把握是最难的呀，你很棒的！", g(1, 2, 2, 2), ["灵感"]),
+        choice("先和她对好节奏", "看着她的眼睛。嗯！这次可以！", g(1, 2, 2, 3), ["幸运"], [], true)
+      ]),
+      event("2024-2025", "第六章", "挑战杯", "长期项目", "意见不完全一样时，你更倾向怎么做？", "", [
+        choice("先把想法说清楚", "想法说开了，路也清楚了。", g(2, 1, 2, 2), ["灵感"], [], true),
+        choice("找最现实的方案", "这一步很实际，也很重要。", g(1, 0, 3, 1), ["观察"], [], true),
+        choice("谁更有道理听谁的", "不争输赢，把事情做好。", g(1, 0, 3, 1), ["智慧"], [], true),
+        choice("休息一下再继续", "先喘口气，再一起继续。", g(0, 2, 1, 2), ["火焰"], [], true)
+      ]),
+      homeUnlockGame("2025.02", "第六章"),
+      event("2025.06", "第六章", "报社实习", "工作现场", "一个新的实习机会来了。", "", [
+        choice("接受", "第一份报社实习，正式开工。", g(2, 2, 3, 1), badgeNames)
+      ]),
+      event("2025.11", "第六章", "第一次日本交流", "日本", "第一次到另一个国家，你最想先做什么？", "", [
+        choice("逛逛吃吃看看", "哇塞，有很多不一样的、有趣的地方呢！", g(2, 3, 1, 1), ["观察"]),
+        choice("学习交流", "牢记初心！这是我来这里的目的呀！", g(2, 1, 3, 1), ["智慧"]),
+        choice("不知道就随缘！", "或许也是个不错的选择。", g(2, 2, 0, 1), ["幸运"]),
+        choice("全都要", "那你很棒了！", g(3, 3, 2, 2), ["观察", "智慧", "幸运"])
+      ]),
+      careerGame("2025年底", "第六章"),
+      continuation("现在", "第六章"),
+
+      stage("终章", "21岁人生阶段结算", "8月24日", "回到现在。"),
+      finalNode()
+    ];
+
+    function g(courage = 0, joy = 0, effort = 0, love = 0) { return { courage, joy, effort, love }; }
+    function stage(chapter, title, year, body) { return { type: "stage", chapter, title, year, body }; }
+    function event(year, chapter, title, place, body, system, choices) { return { type: "event", year, chapter, title, place, body, system, choices }; }
+    function ticket(year, chapter) {
+      return { type: "ticket", year, chapter, title: "幼儿园入场券", place: "入场券", choices: [
+        choice("使用入场券", "幼儿园的大门打开了。", g(1, 2, 0, 0)),
+        choice("再等一下", "等不了一点，快去上学！", g(0, 1, 0, 0))
+      ] };
+    }
+    function timingGame(year, chapter, title, body) { return { type: "minigame", game: "timing", year, chapter, title, place: "篮球场", body }; }
+    function rhythmGame(year, chapter, title, body) { return { type: "minigame", game: "rhythm", year, chapter, title, place: "直播间", body }; }
+    function syncGame(year, chapter, title, body) { return { type: "minigame", game: "sync", year, chapter, title, place: "舞台侧幕", body }; }
+    function admission(year, chapter) { return { type: "admission", year, chapter, title: "新的升学路径" }; }
+    function universityExam(year, chapter) { return { type: "university-exam", year, chapter, title: "保送考试" }; }
+    function universityCelebration(year, chapter) { return { type: "university-celebration", year, chapter, title: "保送结果" }; }
+    function homeUnlockGame(year, chapter) { return { type: "home-unlock", year, chapter, title: "回到最早的人生地图", place: "江西" }; }
+    function careerGame(year, chapter) { return { type: "career-game", year, chapter, title: "猎头公司实习", place: "职业选择" }; }
+    function continuation(year, chapter) { return { type: "continuation", year, chapter, title: "还在继续的人生", place: "此刻" }; }
+    function finalNode() { return { type: "final", year: "8月24日", chapter: "终章" }; }
+    function choice(label, result, stats = g(), badgeRewards = [], achievementRewards = [], sharedMemory = false, tag = "") {
+      return { label, result, stats, badges: badgeRewards, achievements: achievementRewards, memory: sharedMemory, tag };
+    }
+
+    let nickname = "玩家";
+    let index = 0;
+    let stats = { ...stats0 };
+    let badges = { ...badges0 };
+    let achievements = [];
+    let keepsakes = [];
+    let memory = 0;
+    let pendingReward = null;
+    let activeTimers = [];
+    let finalStep = 0;
+
+    const $ = id => document.getElementById(id);
+    const unique = arr => [...new Set(arr.filter(Boolean))];
+    const safe = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
+
+    $("confirmName").onclick = () => {
+      nickname = $("nickname").value.trim() || "玩家";
+      $("setup").style.display = "none";
+      $("loading").style.display = "grid";
+      setTimeout(() => {
+        $("loading").style.display = "none";
+        $("ready").style.display = "grid";
+      }, 1800);
+    };
+    $("nickname").addEventListener("keydown", e => { if (e.key === "Enter") $("confirmName").click(); });
+    $("startLife").onclick = () => {
+      $("ready").style.display = "none";
+      $("briefing").style.display = "grid";
+    };
+    $("enterGame").onclick = () => {
+      $("briefing").style.display = "none";
+      $("gameHeader").hidden = false;
+      $("game").style.display = "grid";
+      render();
+    };
+    $("closeReward").onclick = () => $("reward").style.display = "none";
+
+    function unlock(name) { achievements = unique([...achievements, name]); }
+    function add(target, values) {
+      Object.entries(values || {}).forEach(([key, value]) => target[key] = (target[key] || 0) + value);
+    }
+    function awardBadges(rewards) {
+      (rewards || []).forEach(name => { if (badgeNames.includes(name)) badges[name] += 1; });
+    }
+    function pick(c) {
+      clearGameTimers();
+      add(stats, c.stats);
+      awardBadges(c.badges);
+      (c.achievements || []).forEach(unlock);
+      if (c.tag) keepsakes = unique([...keepsakes, c.tag]);
+      if (c.memory) memory += 1;
+      const n = nodes[index];
+      pendingReward = makeReward(c, n);
+      index++;
+      render();
+    }
+    function next() {
+      index++;
+      render();
+    }
+    function clearGameTimers() {
+      activeTimers.forEach(timer => clearTimeout(timer));
+      activeTimers = [];
+      window.onkeydown = null;
+    }
+    function personalityProfile() {
+      const ordered = Object.entries(stats).sort((a, b) => b[1] - a[1]);
+      const spread = ordered[0][1] - ordered[3][1];
+      const total = Object.values(stats).reduce((sum, value) => sum + value, 0);
+      if (spread <= Math.max(3, total * .08)) return { name: "全能体验家", line: "你没有只走一条路，四种力量都被你带到了现在。" };
+      const pair = [ordered[0][0], ordered[1][0]].sort().join("+");
+      const pairs = {
+        "courage+effort": ["行动派理想家", "想到了就去试，也愿意为了结果认真坚持。"],
+        "joy+love": ["温暖气氛组", "你很会发现快乐，也很会让重要的人留在快乐里。"],
+        "courage+joy": ["体验派冒险家", "你的地图靠好奇和快乐一点点亮起来。"],
+        "effort+love": ["温柔实干家", "你把在意放进行动，也把认真留给重要的事。"],
+        "effort+joy": ["快乐成长家", "你会认真向前，也没有忘记过程要好玩。"],
+        "courage+love": ["勇敢守护者", "你敢向前一步，也总记得身边的人。"]
+      };
+      const result = pairs[pair];
+      if (result) return { name: result[0], line: result[1] };
+      const single = {
+        courage: ["地图探索家", "新的路一出现，你通常会先迈出那一步。"],
+        joy: ["快乐收藏家", "你把很多普通时刻过成了值得记住的片段。"],
+        effort: ["长线成长家", "你相信慢慢积累，也真的一路做到了。"],
+        love: ["温柔同行者", "你的选择里，总能看到对人的在意。"]
+      }[ordered[0][0]];
+      return { name: single[0], line: single[1] };
+    }
+    function renderBars(el, values, labels) {
+      const max = Math.max(24, ...Object.values(values));
+      el.innerHTML = Object.keys(values).map(k => `<div><div class="bar-head"><span>${labels[k]}</span><strong>${values[k]}</strong></div><div class="bar-track"><span style="width:${Math.min(100, values[k] / max * 100)}%"></span></div></div>`).join("");
+    }
+    function badgeMarkup(name, count) {
+      return `<span class="badge-token" data-badge="${name}"><i class="badge-dot"></i>${name}${count === undefined ? "" : ` × ${count}`}</span>`;
+    }
+    function side() {
+      const p = Math.round(index / Math.max(1, nodes.length - 1) * 100);
+      const stageCount = nodes.slice(0, Math.min(index + 1, nodes.length)).filter(n => n.type === "stage" && n.chapter !== "终章").length;
+      $("level").textContent = index >= nodes.length - 1 ? "完成" : stageCount ? `${stageCount}/6` : "序章";
+      $("progressText").textContent = `${Math.min(100, p)}%`;
+      $("memoryText").textContent = `${memory}段`;
+      $("playerName").textContent = nickname;
+      $("progressBar").style.width = `${Math.min(100, p)}%`;
+      renderBars($("stats"), stats, statLabels);
+      $("badgeShelf").innerHTML = badgeNames.map(name => badgeMarkup(name, badges[name])).join("");
+      $("achievements").innerHTML = achievements.length ? achievements.map(a => `<span>${safe(a)}</span>`).join("") : "<small>等待解锁</small>";
+    }
+    function makeReward(c, n) {
+      return { scene: n.title || n.place, line: c.result, stats: c.stats, badges: c.badges || [], achievements: c.achievements || [], keepsake: c.tag || "" };
+    }
+    function formatLine(line) {
+      return safe(line.replaceAll("（玩家昵称）", nickname).replaceAll("(玩家昵称)", nickname));
+    }
+    function renderReward() {
+      side();
+      $("chapter").textContent = pendingReward.scene;
+      $("year").textContent = "刚刚";
+      $("toast").style.display = "none";
+      const badgeRow = pendingReward.badges.length ? `<div class="reward-row"><span class="reward-title">获得徽章</span><div class="reward-items">${pendingReward.badges.map(name => badgeMarkup(name, 1)).join("")}</div></div>` : "";
+      const achievementRow = pendingReward.achievements.length ? `<div class="reward-row"><span class="reward-title">获得成就</span><div class="reward-items">${pendingReward.achievements.map(name => `<span class="reward-pill">${safe(name)}</span>`).join("")}</div></div>` : "";
+      const keepsakeRow = pendingReward.keepsake ? `<div class="reward-row"><span class="reward-title">隐藏收获</span><div class="reward-items"><span class="reward-pill">${safe(pendingReward.keepsake)}</span></div></div>` : "";
+      const growth = Object.keys(statLabels).map(key => `<span class="growth-pill${pendingReward.stats[key] ? "" : " zero"}">${statLabels[key]} <strong>+${pendingReward.stats[key] || 0}</strong></span>`).join("");
+      $("mainScreen").className = "screen main reward-screen";
+      $("mainScreen").innerHTML = `<p class="unlocked-line">${formatLine(pendingReward.line)}</p><div class="reward-ledger">${badgeRow}${achievementRow}${keepsakeRow}<div class="reward-row"><span class="reward-title">这一刻的成长</span><div class="growth-items">${growth}</div></div></div>`;
+      $("choices").innerHTML = `<button class="choice" id="continueReward"><strong>开启</strong></button>`;
+      $("continueReward").onclick = () => { pendingReward = null; render(); };
+    }
+    function sceneClass(n) {
+      const text = `${n.place || ""}${n.title || ""}`;
+      if (/幼儿园/.test(text)) return "kindergarten";
+      if (/篮球/.test(text)) return "court";
+      if (/歌|钢琴|配音|舞台|直播/.test(text)) return "music";
+      if (/日本|江西/.test(text)) return "journey";
+      if (/北京|大学|群聊|兼职|实习|职业/.test(text)) return "city";
+      if (/高中|小学|教室|考场|书法|书桌|升学/.test(text)) return "study";
+      return "home";
+    }
+    function sceneMarkup(n) {
+      return `<div class="pixel-scene ${sceneClass(n)}" aria-hidden="true"></div>`;
+    }
+    function render() {
+      clearGameTimers();
+      if (pendingReward) return renderReward();
+      side();
+      const n = nodes[index];
+      $("chapter").textContent = n.chapter || "";
+      $("year").textContent = n.year || "";
+      $("toast").style.display = "none";
+      if (n.type === "stage") {
+        $("mainScreen").className = "screen main stage-screen";
+        $("mainScreen").innerHTML = `<p class="place">${n.year}</p><h2>${n.chapter}</h2><p>${n.title}</p><div class="system">${n.body}</div>`;
+        $("choices").innerHTML = `<button class="choice" id="continue"><strong>${n.chapter === "终章" ? "查看结算" : "开启"}</strong></button>`;
+        $("continue").onclick = next;
+        return;
+      }
+      if (n.type === "ticket") return renderTicket(n);
+      if (n.type === "admission") return renderAdmission(n);
+      if (n.type === "university-exam") return renderUniversityExam(n);
+      if (n.type === "university-celebration") return renderUniversityCelebration(n);
+      if (n.type === "home-unlock") return renderHomeUnlock(n);
+      if (n.type === "career-game") return renderCareerGame(n);
+      if (n.type === "continuation") return renderContinuation(n);
+      if (n.type === "minigame") return renderMini(n);
+      if (n.type === "final") return renderFinal();
+      $("mainScreen").className = "screen main";
+      $("mainScreen").innerHTML = `${sceneMarkup(n)}<p class="place">${n.place}</p><p>${n.body}</p>${n.system ? `<div class="system">${n.system}</div>` : ""}`;
+      $("choices").innerHTML = n.choices.map((c, i) => `<button class="choice" data-i="${i}"><strong>${c.label}</strong></button>`).join("");
+      document.querySelectorAll("#choices .choice[data-i]").forEach(btn => btn.onclick = () => pick(n.choices[Number(btn.dataset.i)]));
+    }
+    function renderTicket(n) {
+      $("mainScreen").className = "screen main ticket-wrap";
+      $("mainScreen").innerHTML = `
+        <div class="pixel-ticket">
+          <span class="ticket-stamp">3岁</span>
+          <div class="ticket-dots"></div>
+          <h2 class="ticket-title">恭喜你获得幼儿园入场券。</h2>
+          <div class="ticket-dots"></div>
+        </div>`;
+      $("choices").innerHTML = n.choices.map((c, i) => `<button class="choice" data-ticket="${i}"><strong>${c.label}</strong></button>`).join("");
+      document.querySelectorAll("#choices [data-ticket]").forEach(btn => btn.onclick = () => pick(n.choices[Number(btn.dataset.ticket)]));
+    }
+    function renderAdmission(n) {
+      $("mainScreen").className = "screen main stage-screen";
+      $("mainScreen").innerHTML = `
+        <p class="place">升学路径</p>
+        <h2>检测到了一个新的升学路径</h2>
+        <p class="route-loading">加载中</p>
+        <div class="route-track"><span></span></div>`;
+      $("choices").innerHTML = "";
+      activeTimers.push(setTimeout(() => {
+        $("mainScreen").innerHTML = `
+          <p class="place">升学结果</p>
+          <span class="admission-seal">保送</span>
+          <h2>恭喜你被保送到了南昌外国语学校。</h2>`;
+        $("choices").innerHTML = `<button class="choice" id="continueAdmission"><strong>开启</strong></button>`;
+        $("continueAdmission").onclick = next;
+      }, 1600));
+    }
+    function renderUniversityExam(n) {
+      $("mainScreen").className = "screen main stage-screen";
+      $("mainScreen").innerHTML = `${sceneMarkup(n)}<p class="place">升学路径</p><h2>发现一个神秘道具</h2><p>保送考试</p>`;
+      $("choices").innerHTML = `<button class="choice" id="takeExam"><strong>参加</strong></button><button class="choice" id="skipExam"><strong>暂不参加</strong></button>`;
+      $("takeExam").onclick = () => {
+        $("mainScreen").innerHTML = `<p class="place">保送考试</p><h2>测试中</h2><div class="route-track"><span></span></div>`;
+        $("choices").innerHTML = "";
+        activeTimers.push(setTimeout(() => pick(choice("确认保送资格", "恭喜你获得了保送资格！", g(2, 1, 3, 1))), 1500));
+      };
+      $("skipExam").onclick = () => {
+        $("mainScreen").innerHTML = `<p class="place">升学路径</p><h2>检测到与现实不符</h2><p class="route-loading">重新加载中</p>`;
+        $("choices").innerHTML = "";
+        activeTimers.push(setTimeout(() => renderUniversityExam(n), 1200));
+      };
+    }
+    function renderUniversityCelebration() {
+      $("mainScreen").className = "screen main stage-screen";
+      $("mainScreen").innerHTML = `<p class="place">升学结果</p><span class="admission-seal">保送</span><h2>恭喜你被保送到了北京外国语大学。</h2>`;
+      $("choices").innerHTML = `<button class="choice" id="goBeijing"><strong>前往北京</strong></button>`;
+      $("goBeijing").onclick = () => pick(choice("前往北京", "新的地图已经打开：北京。", g(3, 3, 2, 1)));
+    }
+    function renderMini(n) {
+      $("mainScreen").className = "screen main";
+      if (n.game === "sync") {
+        $("mainScreen").innerHTML = `<div class="stage-visual"><span class="pixel-performer one" id="performerOne"></span><span class="pixel-performer two" id="performerTwo"></span></div><p class="place">舞台</p><h2>${n.title}</h2><p>${n.body}</p>`;
+      } else {
+        $("mainScreen").innerHTML = `${sceneMarkup(n)}<p class="place">小游戏</p><h2>${n.title}</h2><p>${n.body}</p>`;
+      }
+      if (n.game === "timing") renderTimingGame();
+      if (n.game === "rhythm") renderRhythmGame();
+      if (n.game === "sync") renderSyncGame();
+    }
+    function renderTimingGame() {
+      let tries = 0;
+      let done = false;
+      $("choices").innerHTML = `
+        <div class="mini-shell">
+          <div class="power-track" id="powerTrack"><span class="power-target"></span><span class="power-marker" id="powerMarker"></span></div>
+          <p class="mini-status" id="miniStatus">绿色区域就是篮筐的好脾气。</p>
+          <button class="btn" id="shoot">出手</button>
+        </div>`;
+      const shoot = () => {
+        if (done) return;
+        const track = $("powerTrack").getBoundingClientRect();
+        const marker = $("powerMarker").getBoundingClientRect();
+        const position = (marker.left + marker.width / 2 - track.left) / track.width;
+        if (position >= .42 && position <= .60) {
+          done = true;
+          $("shoot").disabled = true;
+          pick(choice("命中", "“好球！”“好帅！”", g(2, 3, 1, 0), ["幸运"], ["篮球大师"]));
+          return;
+        }
+        tries++;
+        $("miniStatus").textContent = tries === 1 ? "弹框而出。还有时间，再来一球。" : "差一点。篮筐今天有点挑。";
+        if (tries >= 3) {
+          done = true;
+          activeTimers.push(setTimeout(() => pick(choice("三次未命中", "菜就多练啦啦啦！", g(1, 1, 2, 0))), 550));
+        }
+      };
+      $("shoot").onclick = shoot;
+      window.onkeydown = e => { if (e.code === "Space") { e.preventDefault(); shoot(); } };
+    }
+    function renderRhythmGame() {
+      let taps = 0;
+      let hits = 0;
+      let done = false;
+      let lastTap = 0;
+      $("choices").innerHTML = `
+        <div class="mini-shell">
+          <div class="beat-track" id="beatTrack"><span class="beat-target"></span><span class="beat-marker" id="beatMarker"></span></div>
+          <p class="mini-status" id="miniStatus">节拍 0/5</p>
+          <button class="btn" id="tapBeat">拍</button>
+        </div>`;
+      const tap = () => {
+        if (done) return;
+        const now = Date.now();
+        if (now - lastTap < 280) return;
+        lastTap = now;
+        const track = $("beatTrack").getBoundingClientRect();
+        const marker = $("beatMarker").getBoundingClientRect();
+        const position = (marker.left + marker.width / 2 - track.left) / track.width;
+        taps++;
+        if (position >= .42 && position <= .60) hits++;
+        $("miniStatus").textContent = `节拍 ${taps}/5｜踩中 ${hits}`;
+        if (taps === 5) {
+          done = true;
+          $("tapBeat").disabled = true;
+          const result = hits >= 3
+            ? choice("完成节拍", "哇塞，可以可以！", g(1, 3, 2, 0), ["智慧"], ["节奏大师"])
+            : choice("没有完成节拍", "这一拍有点赶，但歌还在继续。", g(1, 2, 1, 0));
+          activeTimers.push(setTimeout(() => pick(result), 450));
+        }
+      };
+      $("tapBeat").onclick = tap;
+      window.onkeydown = e => { if (e.code === "Space") { e.preventDefault(); tap(); } };
+    }
+    function renderSyncGame() {
+      const sequence = ["左", "右", "左", "左", "右"];
+      let step = 0;
+      let done = false;
+      $("choices").innerHTML = `
+        <div class="mini-shell">
+          <div class="sequence-display">${sequence.join("　")}</div>
+          <div class="key-board">
+            <button class="game-key" data-key="左">左</button>
+            <button class="game-key" data-key="右">右</button>
+          </div>
+          <p class="mini-status" id="miniStatus">同步 0/5</p>
+        </div>`;
+      const press = key => {
+        if (done) return;
+        if (key !== sequence[step]) {
+          step = 0;
+          $("miniStatus").textContent = "没对上，再从第一拍来。";
+          return;
+        }
+        step++;
+        $("miniStatus").textContent = `同步 ${step}/5`;
+        $("performerOne")?.classList.toggle("beat", step % 2 === 1);
+        $("performerTwo")?.classList.toggle("beat", step % 2 === 0);
+        if (step === sequence.length) {
+          done = true;
+          pick(choice("完成舞台同步", "灯光亮起，你们一起站到了舞台中央。", g(2, 3, 2, 3), [], [], true));
+        }
+      };
+      document.querySelectorAll("[data-key]").forEach(btn => btn.onclick = () => press(btn.dataset.key));
+      window.onkeydown = e => { if (e.key === "ArrowLeft") press("左"); if (e.key === "ArrowRight") press("右"); };
+    }
+    function renderHomeUnlock(n) {
+      $("mainScreen").className = "screen main";
+      $("mainScreen").innerHTML = `${sceneMarkup(n)}<p class="place">江西</p><h2>回到最早的人生地图</h2><p>把坐标滑回南昌。</p>`;
+      $("choices").innerHTML = `<div class="mini-shell"><input class="unlock-slider" id="homeSlider" type="range" min="0" max="100" value="0" aria-label="解锁家乡地图"><p class="mini-status" id="homeStatus">0%</p><button class="btn" id="openHome" disabled>带她看看我的家乡</button></div>`;
+      $("homeSlider").oninput = e => {
+        const value = Number(e.target.value);
+        $("homeStatus").textContent = value === 100 ? "地图已解锁" : `${value}%`;
+        $("openHome").disabled = value < 100;
+      };
+      $("openHome").onclick = () => pick(choice("带她看看我的家乡", "她开始看见，现在的你是从哪里一路走来的。", g(2, 3, 1, 3), [], [], true));
+    }
+    function renderCareerGame(n) {
+      const tools = ["沟通", "研究", "判断"];
+      const selected = new Set();
+      $("mainScreen").className = "screen main";
+      $("mainScreen").innerHTML = `${sceneMarkup(n)}<p class="place">猎头公司实习</p><h2>整理职业工具箱</h2><p>把这段经历带走。</p>`;
+      $("choices").innerHTML = `<div class="mini-shell"><div class="tool-grid">${tools.map((name, i) => `<button class="tool-pick" data-tool="${i}">${name}</button>`).join("")}</div><p class="mini-status" id="toolStatus">已收好 0/3</p><button class="btn" id="packCareer" disabled>把这段经历收好</button></div>`;
+      document.querySelectorAll("[data-tool]").forEach(btn => btn.onclick = () => {
+        selected.add(btn.dataset.tool);
+        btn.classList.add("selected");
+        btn.disabled = true;
+        $("toolStatus").textContent = `已收好 ${selected.size}/3`;
+        $("packCareer").disabled = selected.size < tools.length;
+      });
+      $("packCareer").onclick = () => pick(choice("把这段经历收好", "未来做什么还没定，但工具箱更满了。", g(1, 1, 3, 1)));
+    }
+    function renderContinuation() {
+      $("mainScreen").className = "screen main stage-screen";
+      $("mainScreen").innerHTML = `<p class="place">此刻</p><h2>是否继续开启后续副本？</h2>`;
+      $("choices").innerHTML = `<button class="choice" id="keepGoing"><strong>继续往前</strong></button><button class="choice" id="saveHere"><strong>先保存到这里</strong></button>`;
+      $("keepGoing").onclick = () => pick(choice("继续往前", "方向会慢慢清楚，而你还在认真走。", g(3, 2, 2, 2)));
+      $("saveHere").onclick = () => pick(choice("先保存到这里", "这一段已经好好保存，下一段随时可以开启。", g(1, 1, 1, 2)));
+    }
+    function renderFinal() {
+      side();
+      $("mainScreen").className = "screen main";
+      const profile = personalityProfile();
+      if (finalStep === 0) {
+        const max = Math.max(...Object.values(stats), 1);
+        $("mainScreen").innerHTML = `<p class="place">人格结算</p><h2>${profile.name}</h2><p>${profile.line}</p><div class="settlement-list">${Object.keys(statLabels).map(key => `<div class="settlement-line"><strong>${statLabels[key]}</strong><div class="settlement-track"><span style="width:${stats[key] / max * 100}%"></span></div><b>${stats[key]}</b></div>`).join("")}</div>`;
+        $("choices").innerHTML = `<button class="choice" id="nextFinal"><strong>查看徽章</strong></button>`;
+      } else if (finalStep === 1) {
+        const total = Object.values(badges).reduce((sum, value) => sum + value, 0);
+        $("mainScreen").innerHTML = `<p class="place">徽章结算</p><h2>共获得 ${total} 枚徽章</h2><div class="settlement-list">${badgeNames.map(name => `<div class="settlement-line">${badgeMarkup(name)}<div class="settlement-track"><span style="width:${total ? badges[name] / Math.max(...Object.values(badges), 1) * 100 : 0}%"></span></div><b>× ${badges[name]}</b></div>`).join("")}</div>`;
+        $("choices").innerHTML = `<button class="choice" id="nextFinal"><strong>查看成就</strong></button>`;
+      } else {
+        $("mainScreen").innerHTML = `<p class="place">成就结算</p><h2>${safe(nickname)}的关键词墙</h2><p>共解锁 ${achievements.length} 个成就，收集 ${memory} 段共同回忆。</p><div class="wall">${achievements.length ? achievements.map(a => `<span>${safe(a)}</span>`).join("") : "<span>大胆体验者</span>"}</div>${keepsakes.length ? `<div class="limited"><span class="tiny">隐藏收获</span><strong>${keepsakes.map(safe).join(" · ")}</strong></div>` : ""}<div class="limited"><span class="tiny">最终人格</span><strong>${profile.name}</strong></div>`;
+        $("choices").innerHTML = `<button class="choice" id="rewardBtn"><strong>领取21岁限定奖励</strong></button><button class="choice" id="restart"><strong>重新读取存档</strong></button>`;
+        $("rewardBtn").onclick = () => $("reward").style.display = "block";
+        $("restart").onclick = () => location.reload();
+      }
+      if ($("nextFinal")) $("nextFinal").onclick = () => { finalStep += 1; renderFinal(); };
+    }
+  </script>
+</body>
+</html>
